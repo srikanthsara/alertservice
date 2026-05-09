@@ -1,0 +1,92 @@
+server:
+  port: 9191
+  servlet:
+    context-path: /alertservice
+
+spring:
+  application:
+    name: alertservice
+
+  # ── H2 in-memory database (dev/test) ──────────────────────────────────────
+  datasource:
+    url: jdbc:h2:mem:alertdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+  # ── JPA / Hibernate ────────────────────────────────────────────────────────
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+    open-in-view: false
+
+  # ── Jackson: serialize Instant as ISO-8601 string ─────────────────────────
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
+
+  # ── Security ───────────────────────────────────────────────────────────────
+  security:
+    user:
+      name: admin
+      password: admin123
+
+# ── JWT ───────────────────────────────────────────────────────────────────────
+jwt:
+  secret: "change-this-to-a-256-bit-secret-in-production-please!!"
+  expiration-ms: 86400000
+
+# ── Kafka (stub — no Kafka needed locally) ────────────────────────────────────
+kafka:
+  enabled: false
+  bootstrap-servers: localhost:9092
+  topic:
+    alert-events: alert-events
+
+# ── SpringDoc / Swagger UI ────────────────────────────────────────────────────
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+# ── Actuator ──────────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: alertservice
+    version: "1.0.0"
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.alert: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE
